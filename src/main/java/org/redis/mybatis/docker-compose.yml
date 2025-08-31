@@ -1,0 +1,52 @@
+version: '3.8'
+
+services:
+  nginx:
+    image: openresty/openresty:1.25.3.1-alpine-fat
+    container_name: smart-router-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/usr/local/openresty/nginx/conf/nginx.conf
+      # --- 这里是唯一的修改点 ---
+      # 将主机上的 logs 目录挂载到容器内，以确保日志目录存在
+      - ./nginx/logs:/var/log/nginx
+    restart: no
+    networks:
+      - cc-redis-net
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  cc-redis-master:
+    image: redis:7.2-alpine
+    container_name: cc-redis-master
+    ports:
+      - "6380:6379"
+    command: redis-server --requirepass 123456
+    restart: no
+    networks:
+      - cc-redis-net
+    volumes:
+      - cc-redis-master-data:/data
+
+  cc-redis-slave:
+    image: redis:7.2-alpine
+    container_name: cc-redis-slave
+    ports:
+      - "6381:6379"
+    command: redis-server --slaveof cc-redis-master 6379 --masterauth 123456 --requirepass 123456
+    restart: no
+    depends_on:
+      - cc-redis-master
+    networks:
+      - cc-redis-net
+    volumes:
+      - cc-redis-slave-data:/data
+
+networks:
+  cc-redis-net:
+    driver: bridge
+
+volumes:
+  cc-redis-master-data:
+  cc-redis-slave-data:

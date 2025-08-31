@@ -1,0 +1,2 @@
+172.20.0.1 - - [25/Aug/2025:11:18:20 +0000] "GET /api/products/1 HTTP/1.1" 502 163 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.26100.4652"
+172.20.0.1 - - [25/Aug/2025:11:19:33 +0000] "GET /api/products/1 HTTP/1.1" 200 125 "-" "Mozilla/5.0 (Windows NT; Windows NT 10.0; zh-CN) WindowsPowerShell/5.1.26100.4652"
